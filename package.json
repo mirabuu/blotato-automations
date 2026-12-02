@@ -1,0 +1,39 @@
+{
+  "name": "blotato-automations",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Automation engine: Postgres state machine with outbox, two-phase fair claim and jobs-as-timers",
+  "engines": {
+    "node": "^22 || ^24"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "migrate": "tsx src/db/migrate.ts",
+    "dev": "tsx src/bin/all.ts",
+    "demo": "tsx scripts/demo.ts",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:coverage": "vitest run --coverage",
+    "test:watch": "vitest",
+    "start:web": "node dist/bin/web.js",
+    "start:worker": "node dist/bin/worker.js"
+  },
+  "dependencies": {
+    "fastify": "^5.2.0",
+    "pg": "^8.13.1",
+    "pino": "^10.4.0",
+    "re2": "^1.27.1",
+    "ulid": "^2.3.0",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/pg": "^8.11.10",
+    "@vitest/coverage-v8": "^2.1.9",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

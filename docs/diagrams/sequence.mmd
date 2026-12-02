@@ -1,0 +1,31 @@
+sequenceDiagram
+    participant IG as Platform
+    participant RX as Blotato receiver
+    participant IN as Ingress
+    participant DB as Postgres
+    participant M as Matcher
+    participant A as Advancer
+    participant S as Sender
+    IG->>RX: comment webhook ("pricing")
+    RX->>IN: POST /events (verified, normalised)
+    IN->>DB: insert inbound_events ON CONFLICT DO NOTHING + job(match) + NOTIFY
+    IN-->>RX: 200 OK
+    M->>DB: find/create contact, lock it, keyword matches, no active run -> run + job(advance)
+    A->>DB: s1 comment.reply -> outbox (non-blocking: the run moves on)
+    A->>DB: s2 dm.send -> outbox (private reply to the comment, unique per comment), run=awaiting_action
+    par comment_reply and dm are separate queues
+        S->>IG: POST reply (its verdict lands on the timeline only)
+    and
+        S->>IG: POST private reply
+    end
+    S->>DB: private reply done, schedule the run's advance, one txn
+    A->>DB: s3 wait.message -> a waiting step row + an advance job at the 48 h timeout, run=waiting
+    Note over A: no worker is held while the run waits
+    IG->>RX: message webhook "me@x.com"
+    RX->>IN: POST /events
+    IN->>DB: insert event + job(match)
+    M->>DB: lock contact, the waiting row takes the message, schedule the advance
+    A->>DB: s3 done -> vars.email + contact_fields, s4 dm.send (window open) -> outbox
+    S->>IG: POST message
+    S->>DB: done, schedule the advance
+    A->>DB: run completed

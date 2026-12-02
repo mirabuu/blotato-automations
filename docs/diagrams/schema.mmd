@@ -1,0 +1,146 @@
+erDiagram
+    social_accounts |o--o{ automations : "owns (null = every account of the client)"
+    social_accounts ||--o{ contacts : "has"
+    automations ||--|{ automation_versions : "published as"
+    automations ||--o{ runs : "runs"
+    automation_versions ||--o{ runs : "pinned by"
+    contacts ||--o{ runs : "subject of"
+    contacts ||--o{ contact_fields : "answered"
+    contacts |o--o{ inbound_events : "sent or received (by id)"
+    inbound_events ||--o{ runs : "triggered, consumed (by id)"
+    runs ||--o{ run_steps : "timeline"
+    runs ||--o{ outbox_actions : "side effects"
+    runs |o--o{ jobs : "advance (by id)"
+    inbound_events |o--o{ jobs : "match (by id)"
+    account_queues ||--o{ jobs : "counts (by queue_key)"
+    account_queues ||--o{ outbox_actions : "counts (by queue_key, class)"
+
+    social_accounts["social_accounts (external: Blotato's table, a stand-in here)"] {
+        text id PK
+        text client_id
+        text platform
+        text platform_user_id "the account's own id on the platform"
+        text access_token
+        timestamptz created_at
+    }
+    automations {
+        text id PK
+        text client_id
+        text social_account_id FK
+        text name
+        text status "active | disabled"
+        text current_version_id
+        int priority "matcher tries lower first"
+        timestamptz created_at
+    }
+    automation_versions {
+        text id PK
+        text automation_id FK "UK with version_no"
+        int version_no
+        jsonb definition "trigger, policy, steps; immutable"
+        timestamptz created_at
+    }
+    inbound_events {
+        text id PK
+        text platform "UK: platform, account, kind, event id"
+        text kind "comment.created | message.received | message.echo"
+        text platform_event_id
+        text social_account_id
+        text contact_id "filled by the matcher"
+        timestamptz platform_ts "the platform's time of the event"
+        jsonb payload
+        timestamptz received_at
+        text consumed_by_run_id
+    }
+    contacts {
+        text id PK
+        text social_account_id FK "UK with platform, platform_user_id"
+        text platform
+        text platform_user_id
+        text username
+        timestamptz last_inbound_at "opens the 24 h window"
+        boolean opted_out
+        timestamptz created_at
+    }
+    contact_fields {
+        text contact_id PK, FK "on delete cascade"
+        text key PK "the wait's extract.var, e.g. email"
+        text social_account_id FK
+        text value
+        text source_run_id
+        timestamptz updated_at
+    }
+    runs {
+        text id PK
+        text automation_id FK
+        text automation_version_id FK
+        text social_account_id
+        text contact_id FK "the lock scope"
+        text trigger_event_id
+        text trigger_event_key "UK with automation_id: one run per event"
+        text status "running | awaiting_action | waiting | paused_account | needs_attention | completed | failed | cancelled"
+        text paused_from
+        text current_step_id
+        jsonb vars "extracted answers; __keys are the engine's"
+        boolean cancel_requested
+        timestamptz started_at
+        timestamptz finished_at
+        jsonb error
+    }
+    run_steps {
+        text id PK
+        text run_id FK
+        text step_id "s3, or s3.00.message for wait.any/all"
+        int attempt
+        text status "running | waiting | done | expired | cancelled | failed"
+        jsonb input
+        jsonb output
+        text error_class
+        timestamptz started_at
+        timestamptz finished_at
+    }
+    outbox_actions {
+        text id PK
+        text run_id FK
+        text step_id
+        int attempt
+        text social_account_id
+        text queue_key
+        text action_type "comment.reply | dm.send | dm.private_reply | http.webhook"
+        text action_class "comment_reply | dm | internal"
+        text target_key "comment id of a private reply"
+        jsonb payload
+        text idempotency_key UK "run:step:attempt"
+        text status "queued | sending | done | failed | dead | cancelled"
+        timestamptz next_attempt_at
+        int attempts "the fencing token"
+        text lease_owner
+        timestamptz lease_until
+        timestamptz retrying_since
+        jsonb platform_result
+        text error_class
+        jsonb error_detail
+        timestamptz finished_at
+        timestamptz created_at
+    }
+    jobs {
+        text id PK
+        text kind "match | advance"
+        text queue_key
+        text run_id
+        text event_id
+        timestamptz run_at "now, or the wait's deadline: the timer"
+        int attempts "the fencing token"
+        text lease_owner
+        timestamptz lease_until
+    }
+    account_queues {
+        text queue_key PK "acct:{id}"
+        text queue PK "jobs | outbox:comment_reply | outbox:dm | outbox:internal"
+        int pending_count "approximate, self-correcting"
+        timestamptz next_due_at
+        int in_flight "batches leased now, capped per account"
+        timestamptz last_served_at "the rotation order"
+        timestamptz paused_until "rate limit until the platform's reset"
+        boolean awaiting_reauth "token error, lifted by re-auth"
+    }

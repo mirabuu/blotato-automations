@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="600" viewBox="0 0 1280 600" font-family="Helvetica, Arial, sans-serif">
+<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#444"/></marker></defs>
+<rect width="1280" height="600" fill="#fff"/>
+<rect x="150" y="40" width="830" height="380" rx="14" fill="none" stroke="#8a9bb5" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="166" y="64" font-size="13" font-style="italic" fill="#5b6b85">active: any of these can be cancelled</text>
+<circle cx="50" cy="230" r="9" fill="#222"/>
+<line x1="59" y1="230" x2="190" y2="230" stroke="#444" stroke-width="1.6" marker-end="url(#head)"/>
+<line x1="320" y1="201" x2="420" y2="128" stroke="#444" stroke-width="1.6" marker-end="url(#head)"/>
+<line x1="470" y1="134" x2="350" y2="213" stroke="#444" stroke-width="1.6" marker-end="url(#head)"/>
+<line x1="320" y1="259" x2="420" y2="332" stroke="#444" stroke-width="1.6" marker-end="url(#head)"/>
+<line x1="470" y1="326" x2="350" y2="247" stroke="#444" stroke-width="1.6" marker-end="url(#head)"/>
+<line x1="660" y1="347" x2="785" y2="347" stroke="#444" stroke-width="1.6" marker-end="url(#head)"/>
+<line x1="785" y1="363" x2="660" y2="363" stroke="#444" stroke-width="1.6" marker-end="url(#head)"/>
+<line x1="350" y1="222" x2="1105" y2="170" stroke="#444" stroke-width="1.6" marker-end="url(#head)"/>
+<line x1="350" y1="240" x2="1105" y2="260" stroke="#444" stroke-width="1.6" marker-end="url(#head)"/>
+<line x1="980" y1="380" x2="1105" y2="380" stroke="#444" stroke-width="1.6" marker-end="url(#head)"/>
+<line x1="510" y1="420" x2="510" y2="501" stroke="#444" stroke-width="1.6" marker-end="url(#head)"/>
+<line x1="570" y1="501" x2="570" y2="420" stroke="#444" stroke-width="1.6" marker-end="url(#head)"/>
+<rect x="190.0" y="201.0" width="160" height="58" rx="9" fill="#eef3fb" stroke="#4a6fa5" stroke-width="1.5"/>
+<text x="270" y="227" text-anchor="middle" font-size="16" fill="#111">running</text>
+<text x="270" y="246" text-anchor="middle" font-size="12" fill="#555">planning the next step</text>
+<rect x="420.0" y="76.0" width="240" height="58" rx="9" fill="#eef3fb" stroke="#4a6fa5" stroke-width="1.5"/>
+<text x="540" y="102" text-anchor="middle" font-size="16" fill="#111">waiting</text>
+<text x="540" y="121" text-anchor="middle" font-size="12" fill="#555">for the user's reply or a timer</text>
+<rect x="420.0" y="326.0" width="240" height="58" rx="9" fill="#eef3fb" stroke="#4a6fa5" stroke-width="1.5"/>
+<text x="540" y="352" text-anchor="middle" font-size="16" fill="#111">awaiting_action</text>
+<text x="540" y="371" text-anchor="middle" font-size="12" fill="#555">our sender is sending the reply or DM</text>
+<rect x="785.0" y="326.0" width="170" height="58" rx="9" fill="#fdf3e1" stroke="#b7791f" stroke-width="1.5"/>
+<text x="870" y="352" text-anchor="middle" font-size="16" fill="#111">needs_attention</text>
+<text x="870" y="371" text-anchor="middle" font-size="12" fill="#555">a person retries or cancels</text>
+<rect x="1105.0" y="148.0" width="130" height="44" rx="9" fill="#f2f2f2" stroke="#444" stroke-width="2.5"/>
+<text x="1170" y="175.5" text-anchor="middle" font-size="16" fill="#111">completed</text>
+<rect x="1105.0" y="238.0" width="130" height="44" rx="9" fill="#f2f2f2" stroke="#444" stroke-width="2.5"/>
+<text x="1170" y="265.5" text-anchor="middle" font-size="16" fill="#111">failed</text>
+<rect x="1105.0" y="358.0" width="130" height="44" rx="9" fill="#f2f2f2" stroke="#444" stroke-width="2.5"/>
+<text x="1170" y="385.5" text-anchor="middle" font-size="16" fill="#111">cancelled</text>
+<rect x="440.0" y="501.0" width="200" height="58" rx="9" fill="#fdf3e1" stroke="#b7791f" stroke-width="1.5"/>
+<text x="540" y="527" text-anchor="middle" font-size="16" fill="#111">paused_account</text>
+<text x="540" y="546" text-anchor="middle" font-size="12" fill="#555">until the account re-authorises</text>
+<text x="120" y="219" text-anchor="middle" font-size="14" fill="#222" stroke="#fff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">trigger matched</text>
+<text x="338" y="150" text-anchor="middle" font-size="14" fill="#222" stroke="#fff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">wait step</text>
+<text x="440" y="182" text-anchor="start" font-size="14" fill="#222" stroke="#fff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">answer or timer</text>
+<text x="348" y="322" text-anchor="end" font-size="14" fill="#222" stroke="#fff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">queued in the outbox</text>
+<text x="440" y="290" text-anchor="start" font-size="14" fill="#222" stroke="#fff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">sent or failed: verdict recorded</text>
+<text x="722" y="338" text-anchor="middle" font-size="14" fill="#222" stroke="#fff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">action dead</text>
+<text x="722" y="382" text-anchor="middle" font-size="14" fill="#222" stroke="#fff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">retry</text>
+<text x="1042" y="165" text-anchor="middle" font-size="14" fill="#222" stroke="#fff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">end</text>
+<text x="1042" y="285" text-anchor="middle" font-size="14" fill="#222" stroke="#fff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">on_error: end</text>
+<text x="1042" y="370" text-anchor="middle" font-size="14" fill="#222" stroke="#fff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">cancel, takeover</text>
+<text x="500" y="467" text-anchor="end" font-size="14" fill="#222" stroke="#fff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">token invalid (running, waiting, awaiting_action)</text>
+<text x="580" y="467" text-anchor="start" font-size="14" fill="#222" stroke="#fff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">re-auth: back to the state it was paused from</text>
+</svg>

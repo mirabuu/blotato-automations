@@ -1,0 +1,35 @@
+%%{init: {"flowchart": {"wrappingWidth": 480}}}%%
+flowchart TB
+    WH["Blotato's webhook receiver<br/>verified, normalised events:<br/>comments, messages, echoes"]
+    UI["Blotato UI / operator"]
+
+    subgraph WEB["web process (Fastify)"]
+        direction LR
+        INGRESS["Ingress<br/>validate,<br/>store event + match job, 200 OK"]
+        API["API<br/>automations, run timeline,<br/>cancel, retry, resume, leads"]
+    end
+
+    PG[("Postgres: the only store and the only queue<br/>automations, automation_versions · inbound_events<br/>contacts, contact_fields · runs, run_steps<br/>jobs (match, advance, timers) · outbox_actions · account_queues")]
+
+    subgraph ADV["advancer processes"]
+        direction LR
+        MATCH["Matcher<br/>lock the contact; hand the event<br/>to a waiting run, or start a run"]
+        PLAN["Advancer<br/>plan() until the run blocks:<br/>action → outbox, wait → timer job"]
+    end
+
+    subgraph SND["sender processes"]
+        direction LR
+        SEND["Sender<br/>24 h window, opt-out, max age;<br/>call; verdict + next advance"]
+        ADAPT["Adapters<br/>platform send services, customer webhook"]
+    end
+
+    GRAPH["Social platform<br/>public reply, private reply, DM"]
+    CUST["Customer webhook<br/>(http.webhook step)"]
+
+    WH -->|"POST /events"| INGRESS
+    UI --> API
+    WEB -->|"insert, ON CONFLICT DO NOTHING"| PG
+    PG <-->|"claim jobs (SKIP LOCKED);<br/>write runs, steps, outbox, timers"| ADV
+    PG <-->|"claim outbox rows (SKIP LOCKED);<br/>write verdict + next advance"| SND
+    SND --> GRAPH
+    SND --> CUST
